@@ -3,6 +3,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../services/ne_auth_services.dart';
 
 class AuthProvider extends ChangeNotifier {
+  Future<void> signIn(String email, String password) async {
+  await _authService.signIn(email, password);
+  }
+  
+  Future<void> signUp(String email, String password) async {
+  await _authService.signUp(email, password);
+  }
+
   final AuthService _authService = AuthService();
 
   User? _user;
