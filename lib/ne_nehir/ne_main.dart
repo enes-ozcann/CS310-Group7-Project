@@ -3,6 +3,8 @@ import '../ab_alara/ab_theme.dart';
 import '../bc_baler/bc_app_shell.dart';
 import '../ss_seyma/ss_validator_utils.dart';
 import 'ne_widgets.dart';
+import 'package:provider/provider.dart';
+import 'providers/ne_auth_providers.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -188,3 +190,5 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 }
+
+

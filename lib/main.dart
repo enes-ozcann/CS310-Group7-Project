@@ -5,6 +5,7 @@ import 'firebase_options.dart';
 import 'package:flutter/material.dart';
 import 'ab_alara/ab_theme.dart';
 import 'ne_nehir/ne_main.dart';
+import '../bc_baler/bc_app_shell.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,11 +25,19 @@ class SmartPackApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'smartPack',
       theme: appTheme,
-      home: const LoginScreen(),
-    );
+      home: authProvider.isLoading ? const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      )
+    : authProvider.user == null
+        ? const LoginScreen()
+        : const AppShell(),    );
   }
 }
