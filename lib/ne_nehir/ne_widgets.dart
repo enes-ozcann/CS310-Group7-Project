@@ -19,6 +19,8 @@ class AuthHeader extends StatelessWidget {
   }
 }
 
+  //***************************************************************/
+
 class DestinationImage extends StatelessWidget {
   final TouristPlace place;
   final double height;
@@ -52,6 +54,8 @@ class DestinationImage extends StatelessWidget {
     );
   }
 }
+
+  //***************************************************************/
 
 class DestinationCard extends StatelessWidget {
   final TouristPlace place;
@@ -107,6 +111,8 @@ class DestinationCard extends StatelessWidget {
     );
   }
 }
+
+  //***************************************************************/
 
 class PlaceDetailsScreen extends StatelessWidget {
   final TouristPlace place;

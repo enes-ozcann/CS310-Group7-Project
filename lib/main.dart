@@ -5,13 +5,15 @@ import 'firebase_options.dart';
 import 'package:flutter/material.dart';
 import 'ab_alara/ab_theme.dart';
 import 'ne_nehir/ne_main.dart';
-import '../bc_baler/bc_app_shell.dart';
+import 'bc_baler/bc_app_shell.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+
   runApp(
     ChangeNotifierProvider(
       create: (_) => AuthProvider(),
@@ -19,6 +21,8 @@ void main() async {
     ),
   );
 }
+
+  //***************************************************************/
 
 class SmartPackApp extends StatelessWidget {
   const SmartPackApp({super.key});

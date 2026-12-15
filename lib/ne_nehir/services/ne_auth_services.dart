@@ -15,6 +15,10 @@ class AuthService {
     );
   }
 
+  Future<void> signOut() async {
+    await FirebaseAuth.instance.signOut();
+  }
+
   Stream<User?> authStateChanges() {
     return FirebaseAuth.instance.authStateChanges();
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../ab_alara/ab_theme.dart';
-import '../ne_nehir/ne_main.dart';
+import 'package:provider/provider.dart';
+import '../ne_nehir/providers/ne_auth_providers.dart';
 
 class SmartPackAppBar extends StatelessWidget implements PreferredSizeWidget {
   const SmartPackAppBar({super.key});
@@ -37,20 +38,19 @@ class SmartPackAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
+
+      //changed this part for functional signout/logout -NE
       actions: [
         IconButton(
           tooltip: 'Log Out',
-          onPressed: () {
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (context) => const LoginScreen()),
-              (route) => false,
-            );
-          },
-          icon: const Icon(Icons.logout_rounded, color: AppColors.muted),
-        ),
-      ],
-    );
+          onPressed: () async {
+            await context.read<AuthProvider>().signOut(); },
+            icon: const Icon(Icons.logout_rounded,
+              color: AppColors.muted,
+              ),
+            ),
+          ]); 
+              
   }
 }
 

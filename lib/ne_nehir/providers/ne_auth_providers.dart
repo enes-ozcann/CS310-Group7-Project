@@ -6,11 +6,15 @@ class AuthProvider extends ChangeNotifier {
   Future<void> signIn(String email, String password) async {
   await _authService.signIn(email, password);
   }
-  
+
   Future<void> signUp(String email, String password) async {
   await _authService.signUp(email, password);
   }
 
+  Future<void> signOut() async {
+  await _authService.signOut();
+  }
+  
   final AuthService _authService = AuthService();
 
   User? _user;
@@ -23,6 +27,7 @@ class AuthProvider extends ChangeNotifier {
     _authService.authStateChanges().listen((User? user) {
       _user = user;
       _isLoading = false;
+
       notifyListeners();
     });
   }
