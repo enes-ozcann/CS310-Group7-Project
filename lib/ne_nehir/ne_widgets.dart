@@ -28,6 +28,12 @@ class DestinationImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (place.image.isEmpty) {
+      return SizedBox(
+        height: height,
+        child: const Center(child: Icon(Icons.location_city, size: 48)),
+      );
+    }
     if (place.isLocal) {
       return Image.asset(
         place.image,

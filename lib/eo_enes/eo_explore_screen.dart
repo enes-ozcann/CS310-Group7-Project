@@ -1,63 +1,14 @@
 import 'package:flutter/material.dart';
-import 'eo_place_model.dart';
-import 'eo_place_card.dart';
+import 'package:provider/provider.dart';
+
 import '../ab_alara/ab_theme.dart';
 import '../ne_nehir/ne_widgets.dart';
-
-// Unified sample places incorporating local and network images (Rubric Constraint 5)
-const List<Place> samplePlaces = [
-  Place(
-    id: 'colosseum',
-    name: 'Colosseum & Roman Forum',
-    city: 'Rome',
-    category: 'Historical',
-    description: 'Explore the ancient amphitheatre and historic ruins in Rome.',
-    image: 'assets/images/rome.png',
-    isLocal: true,
-  ),
-  Place(
-    id: 'eiffel-tower',
-    name: 'Eiffel Tower',
-    city: 'Paris',
-    category: 'Landmark',
-    description: 'Enjoy the iconic city views and gardens around the Eiffel Tower.',
-    image: 'assets/images/paris.png',
-    isLocal: true,
-  ),
-  Place(
-    id: 'louvre-museum',
-    name: 'Louvre Museum',
-    city: 'Paris',
-    category: 'Museum',
-    description: 'Discover famous artworks and historic galleries in the Louvre Museum.',
-    image: 'https://picsum.photos/id/1031/900/500',
-    isLocal: false, // Network image demonstration
-  ),
-  Place(
-    id: 'park-guell',
-    name: 'Park Güell',
-    city: 'Barcelona',
-    category: 'Architecture',
-    description: 'See colorful Gaudi architecture and panoramic views of Barcelona.',
-    image: 'assets/images/barcelona.png',
-    isLocal: true,
-  ),
-  Place(
-    id: 'senso-ji',
-    name: 'Senso-ji Temple',
-    city: 'Tokyo',
-    category: 'Cultural',
-    description: 'Explore a historic Buddhist temple and traditional market in Tokyo.',
-    image: 'assets/images/tokyo.png',
-    isLocal: true,
-  ),
-];
+import 'eo_place_card.dart';
+import 'eo_place_model.dart';
+import 'providers/eo_explore_provider.dart';
 
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({
-    super.key,
-    this.onPlaceSelected,
-  });
+  const ExploreScreen({super.key, this.onPlaceSelected});
 
   final void Function(Place)? onPlaceSelected;
 
@@ -66,157 +17,124 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  String _searchText = '';
-  String _selectedCategory = 'All';
+  final TextEditingController _searchController = TextEditingController(
+    text: 'Istanbul',
+  );
 
-  final List<String> _categories = [
-    'All',
-    'Historical',
-    'Landmark',
-    'Museum',
-    'Architecture',
-    'Cultural',
-  ];
-
-  List<Place> _getFilteredPlaces() {
-    List<Place> results = [];
-
-    for (Place place in samplePlaces) {
-      bool matchesSearch =
-          place.name.toUpperCase().contains(_searchText) ||
-          place.city.toUpperCase().contains(_searchText);
-
-      bool matchesCategory =
-          _selectedCategory == 'All' ||
-          place.category == _selectedCategory;
-
-      if (matchesSearch && matchesCategory) {
-        results.add(place);
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final provider = context.read<ExploreProvider>();
+      if (!provider.hasSearched) {
+        provider.searchPlaces(_searchController.text);
       }
-    }
+    });
+  }
 
-    return results;
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   void _openDetails(Place place) {
     if (widget.onPlaceSelected != null) {
       widget.onPlaceSelected!(place);
-    } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => PlaceDetailsScreen(place: place),
-        ),
-      );
+      return;
     }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => PlaceDetailsScreen(place: place)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    List<Place> places = _getFilteredPlaces();
+    final provider = context.watch<ExploreProvider>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Explore Destinations'),
-      ),
+      appBar: AppBar(title: const Text('Explore Destinations')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Discover Places',
-                style: AppText.heading,
-              ),
+              const Text('Discover Destinations', style: AppText.heading),
               const SizedBox(height: 6),
               const Text(
-                'Find attractions and monuments for your next journey.',
+                'Search cities for your next journey.',
                 style: AppText.body,
               ),
               const SizedBox(height: 14),
               TextField(
+                controller: _searchController,
+                textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Search places or cities...',
+                  hintText: 'Search a city...',
                   prefixIcon: const Icon(Icons.search, color: AppColors.teal),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.cardBorder),
+                  suffixIcon: IconButton(
+                    tooltip: 'Search',
+                    icon: const Icon(Icons.arrow_forward),
+                    onPressed: () =>
+                        provider.searchPlaces(_searchController.text),
                   ),
                 ),
-                onChanged: (String value) {
-                  setState(() {
-                    _searchText = value.trim().toUpperCase();
-                  });
-                },
-              ),
-              const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: _categories.map((String category) {
-                    final isSelected = _selectedCategory == category;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: FilterChip(
-                        selected: isSelected,
-                        label: Text(category),
-                        labelStyle: TextStyle(
-                          color: isSelected ? Colors.white : AppColors.textPrimary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                        selectedColor: AppColors.teal,
-                        backgroundColor: Colors.white,
-                        checkmarkColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          side: BorderSide(
-                            color: isSelected ? AppColors.teal : AppColors.cardBorder,
-                          ),
-                        ),
-                        onSelected: (selected) {
-                          setState(() {
-                            _selectedCategory = category;
-                          });
-                        },
-                      ),
-                    );
-                  }).toList(),
-                ),
+                onSubmitted: provider.searchPlaces,
               ),
               const SizedBox(height: 12),
               Text(
-                '${places.length} places found',
+                '${provider.places.length} destinations found',
                 style: AppText.caption,
               ),
               const SizedBox(height: 8),
-              Expanded(
-                child: places.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'No places match your search.\nTry another query or category.',
-                          textAlign: TextAlign.center,
-                          style: AppText.body,
-                        ),
-                      )
-                    : ListView.builder(
-                        itemCount: places.length,
-                        itemBuilder: (context, index) {
-                          final place = places[index];
-                          return PlaceCard(
-                            place: place,
-                            onDetailsTap: () => _openDetails(place),
-                          );
-                        },
-                      ),
-              ),
+              Expanded(child: _buildContent(provider)),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildContent(ExploreProvider provider) {
+    if (provider.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (provider.errorMessage != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(provider.errorMessage!, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => provider.searchPlaces(_searchController.text),
+              child: const Text('Try Again'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (provider.hasSearched && provider.places.isEmpty) {
+      return const Center(
+        child: Text(
+          'No destinations found. Try another city name.',
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+
+    return ListView.builder(
+      itemCount: provider.places.length,
+      itemBuilder: (context, index) {
+        final place = provider.places[index];
+        return PlaceCard(place: place, onDetailsTap: () => _openDetails(place));
+      },
     );
   }
 }

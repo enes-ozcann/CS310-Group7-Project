@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'eo_weather_card.dart';
 import '../ab_alara/ab_theme.dart';
 import '../ss_seyma/ss_trip_model.dart';
@@ -18,14 +19,18 @@ class OverviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = trip?.title ?? 'Antalya Trip';
-    final dates = trip != null ? '${trip!.startDate} - ${trip!.endDate}' : 'June 12 - June 18';
-    final destination = trip != null ? '${trip!.destination}, ${trip!.country}' : 'Antalya Coast';
-    final packedStatus = trip != null ? '${trip!.packedCount}/${trip!.packingList.length} Items Packed' : '40% Packed';
+    final dates = trip != null
+        ? '${trip!.startDate} - ${trip!.endDate}'
+        : 'June 12 - June 18';
+    final destination = trip != null
+        ? '${trip!.destination}, ${trip!.country}'
+        : 'Antalya Coast';
+    final packedStatus = trip != null
+        ? '${trip!.packedCount}/${trip!.packingList.length} Items Packed'
+        : '40% Packed';
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-      ),
+      appBar: AppBar(title: Text(title)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -49,7 +54,10 @@ class OverviewScreen extends StatelessWidget {
                     icon: const Icon(Icons.luggage_outlined, size: 16),
                     label: const Text('Pack'),
                     style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
                     ),
                   ),
                   ElevatedButton.icon(
@@ -57,16 +65,16 @@ class OverviewScreen extends StatelessWidget {
                     icon: const Icon(Icons.attach_money_rounded, size: 16),
                     label: const Text('Budget'),
                     style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Trip Overview',
-                style: AppText.heading,
-              ),
+              const Text('Trip Overview', style: AppText.heading),
               const SizedBox(height: 12),
               Card(
                 child: Padding(
@@ -76,7 +84,11 @@ class OverviewScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.calendar_month, color: AppColors.teal, size: 18),
+                          const Icon(
+                            Icons.calendar_month,
+                            color: AppColors.teal,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(child: Text(dates, style: AppText.bodyBold)),
                         ],
@@ -84,17 +96,35 @@ class OverviewScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Icon(Icons.location_on, color: AppColors.teal, size: 18),
+                          const Icon(
+                            Icons.location_on,
+                            color: AppColors.teal,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
-                          Expanded(child: Text('Destination: $destination', style: AppText.body)),
+                          Expanded(
+                            child: Text(
+                              'Destination: $destination',
+                              style: AppText.body,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          const Icon(Icons.check_circle_outline, color: AppColors.teal, size: 18),
+                          const Icon(
+                            Icons.check_circle_outline,
+                            color: AppColors.teal,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
-                          Expanded(child: Text('Status: $packedStatus', style: AppText.body)),
+                          Expanded(
+                            child: Text(
+                              'Status: $packedStatus',
+                              style: AppText.body,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -102,22 +132,14 @@ class OverviewScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Weather Forecast',
-                style: AppText.heading,
-              ),
+              const Text('Weather Forecast', style: AppText.heading),
               const SizedBox(height: 12),
-              const WeatherCard(),
+              WeatherCard(city: trip?.destination ?? 'Antalya'),
               const SizedBox(height: 16),
               const Text(
                 'Weather data influences your packing suggestions. '
                 'For example, sunscreen is recommended for sunny weather.',
                 style: AppText.body,
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Sample data for the UI prototype.',
-                style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ],
           ),

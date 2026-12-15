@@ -21,8 +21,11 @@ flutter pub get
 flutter run
 ```
 
-The app starts at the login screen. This prototype uses form validation and sample
-data, so a valid email and a non-empty password open the app without a server.
+The app starts at the login screen and uses Firebase Authentication with email
+and password.
+
+Explore destination search and trip weather use the Open-Meteo REST APIs through
+the `http` package. No API key or extra setup is required for these APIs.
 
 The member folders under `lib` are `ab_alara`, `bc_baler`, `eo_enes`,
 `ne_nehir`, and `ss_seyma`. The shared entry point is `lib/main.dart`.
