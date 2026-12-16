@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import '../ab_alara/ab_theme.dart';
+import 'package:provider/provider.dart';
+import 'services/bc_trip_service.dart';
+
 import '../ab_alara/ab_preview_data.dart';
+import '../ab_alara/ab_theme.dart';
+import '../ss_seyma/ss_trip_model.dart';
 import 'bc_shared_widgets.dart';
 import 'bc_trip_detail_hub_screen.dart';
-import '../ss_seyma/ss_trip_model.dart';
-import '../ss_seyma/ss_expense_model.dart';
+import 'services/bc_trip_provider.dart';
 
 class MyTripsPage extends StatefulWidget {
   final VoidCallback onCreateTrip;
@@ -16,91 +19,35 @@ class MyTripsPage extends StatefulWidget {
 }
 
 class _MyTripsPageState extends State<MyTripsPage> {
-  late final List<Trip> trips;
-
-  @override
-  void initState() {
-    super.initState();
-    // Default active trips connecting all member modules
-    trips = [
-      Trip(
-        id: 'trip-antalya',
-        title: 'Antalya Beach Holiday',
-        destination: 'Antalya',
-        country: 'Turkey',
-        startDate: 'June 12',
-        endDate: 'June 18',
-        daysToGo: 14,
-        imageUrl: 'assets/images/rome.png',
-        totalBudget: 1500,
-        currency: '€',
-        expenses: [
-          const Expense(
-            id: 'e1',
-            title: 'Hotel Reservation',
-            amount: 600,
-            category: ExpenseCategory.accommodation,
-            date: 'May 10, 2026',
-            notes: '4-Star Beachfront Hotel',
-          ),
-          const Expense(
-            id: 'e2',
-            title: 'Flight Ticket',
-            amount: 280,
-            category: ExpenseCategory.transport,
-            date: 'May 12, 2026',
-            notes: 'Round-Trip',
-          ),
-          const Expense(
-            id: 'e3',
-            title: 'Mediterranean Dinner',
-            amount: 85,
-            category: ExpenseCategory.food,
-            date: 'Jun 13, 2026',
-          ),
-        ],
-        packingList: createPackingItems(),
-        savedPlaces: previewPlaces,
-        itinerary: const [],
-        currentTemp: 32,
-        weatherCondition: 'Sunny / Clear',
-        weatherTips: ['Remember to bring sunscreen and a hat.'],
-      ),
-      Trip(
-        id: 'trip-paris',
-        title: 'Paris Autumn Trip',
-        destination: 'Paris',
-        country: 'France',
-        startDate: 'October 1',
-        endDate: 'October 7',
-        daysToGo: 45,
-        imageUrl: 'assets/images/paris.png',
-        totalBudget: 2000,
-        currency: '€',
-        expenses: [
-          const Expense(
-            id: 'e4',
-            title: 'Boutique Hotel',
-            amount: 750,
-            category: ExpenseCategory.accommodation,
-            date: 'Sep 01, 2026',
-          ),
-          const Expense(
-            id: 'e5',
-            title: 'Louvre Museum Ticket',
-            amount: 45,
-            category: ExpenseCategory.activities,
-            date: 'Sep 15, 2026',
-          ),
-        ],
-        packingList: createPackingItems(),
-        savedPlaces: previewPlaces,
-        itinerary: const [],
-        currentTemp: 19,
-        weatherCondition: 'Cloudy / Mild Rain',
-        weatherTips: ['Umbrella and light jacket recommended.'],
-      ),
+  String _dateLabel(DateTime date) {
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
     ];
+    return '${months[date.month - 1]} ${date.day}';
+  }
+
+  Trip _toSharedTrip(BalerTripRecord record) {
+    return Trip(
+      id: record.id,
+      title: record.title,
+      destination: record.destination,
+      country: record.country,
+      startDate: _dateLabel(record.startDate),
+      endDate: _dateLabel(record.endDate),
+      daysToGo: record.daysToGo,
+      imageUrl: record.imageUrl,
+      totalBudget: record.totalBudget,
+      currency: record.currency,
+      expenses: [],
+      packingList: createPackingItems(),
+      savedPlaces: previewPlaces,
+      itinerary: const [],
+      currentTemp: 0,
+      weatherCondition: 'Weather unavailable',
+      weatherTips: const [],
+      isArchived: record.isArchived,
+    );
   }
 
   void _openTripDetail(Trip trip) {
@@ -109,78 +56,189 @@ class _MyTripsPageState extends State<MyTripsPage> {
       MaterialPageRoute(
         builder: (context) => TripDetailHubScreen(trip: trip),
       ),
-    ).then((_) {
-      setState(() {}); // Refresh upon return to update budget/pack counters
-    });
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        ListView(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 95),
+    return Consumer<BcTripProvider>(
+      builder: (context, tripProvider, _) {
+        final trips = tripProvider.activeTrips;
+
+        return Stack(
           children: [
-            PageCard(
-              padding: const EdgeInsets.all(17),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            if (tripProvider.isLoading)
+              const Center(child: CircularProgressIndicator())
+            else if (tripProvider.errorMessage != null)
+              _MessageState(
+                message: 'Could not load your trips.',
+                detail: tripProvider.errorMessage!,
+                onRetry: () => context.read<BcTripProvider>().refresh(),
+              )
+            else if (trips.isEmpty)
+              _EmptyTripsState(onCreateTrip: widget.onCreateTrip)
+            else
+              ListView(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 95),
                 children: [
-                  const SectionPill('My Trips', light: false),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Planned & Active\nJourneys',
-                    style: TextStyle(
-                      color: AppColors.navy,
-                      fontSize: 23,
-                      height: 1.08,
-                      fontWeight: FontWeight.w900,
+                  _HeaderCard(onCreateTrip: widget.onCreateTrip),
+                  const SizedBox(height: 18),
+                  for (final record in trips) ...[
+                    _ActiveTripCard(
+                      trip: _toSharedTrip(record),
+                      onTap: () => _openTripDetail(_toSharedTrip(record)),
                     ),
-                  ),
-                  const SizedBox(height: 7),
-                  const Text(
-                    'Manage all your trips, packing progress, and budget from a single screen.',
-                    style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.35),
-                  ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: widget.onCreateTrip,
-                      icon: const Icon(Icons.add, size: 17),
-                      label: const Text('Plan New Trip'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.teal,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                      ),
-                    ),
-                  ),
+                    const SizedBox(height: 18),
+                  ],
                 ],
               ),
-            ),
-            const SizedBox(height: 18),
-            for (final trip in trips) ...[
-              _ActiveTripCard(
-                trip: trip,
-                onTap: () => _openTripDetail(trip),
+            Positioned(
+              right: 18,
+              bottom: 20,
+              child: FloatingActionButton(
+                onPressed: widget.onCreateTrip,
+                backgroundColor: AppColors.teal,
+                foregroundColor: Colors.white,
+                child: const Icon(Icons.add, size: 30),
               ),
-              const SizedBox(height: 18),
-            ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _HeaderCard extends StatelessWidget {
+  final VoidCallback onCreateTrip;
+
+  const _HeaderCard({required this.onCreateTrip});
+
+  @override
+  Widget build(BuildContext context) {
+    return PageCard(
+      padding: const EdgeInsets.all(17),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionPill('My Trips', light: false),
+          const SizedBox(height: 8),
+          const Text(
+            'Planned & Active\nJourneys',
+            style: TextStyle(
+              color: AppColors.navy,
+              fontSize: 23,
+              height: 1.08,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 7),
+          const Text(
+            'Manage all your trips, packing progress, and budget from a single screen.',
+            style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.35),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: onCreateTrip,
+              icon: const Icon(Icons.add, size: 17),
+              label: const Text('Plan New Trip'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.teal,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyTripsState extends StatelessWidget {
+  final VoidCallback onCreateTrip;
+
+  const _EmptyTripsState({required this.onCreateTrip});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.luggage_outlined, size: 52, color: AppColors.teal),
+            const SizedBox(height: 14),
+            const Text(
+              'No trips yet',
+              style: TextStyle(
+                color: AppColors.navy,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 7),
+            const Text(
+              'Create your first trip and it will appear here.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.muted, fontSize: 12),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onCreateTrip,
+              icon: const Icon(Icons.add),
+              label: const Text('Plan New Trip'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.teal,
+                foregroundColor: Colors.white,
+              ),
+            ),
           ],
         ),
-        Positioned(
-          right: 18,
-          bottom: 20,
-          child: FloatingActionButton(
-            onPressed: widget.onCreateTrip,
-            backgroundColor: AppColors.teal,
-            foregroundColor: Colors.white,
-            child: const Icon(Icons.add, size: 30),
-          ),
+      ),
+    );
+  }
+}
+
+class _MessageState extends StatelessWidget {
+  final String message;
+  final String detail;
+  final VoidCallback onRetry;
+
+  const _MessageState({
+    required this.message,
+    required this.detail,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.cloud_off_outlined, size: 42, color: AppColors.muted),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 6),
+            Text(
+              detail,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.muted, fontSize: 11),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -189,17 +247,15 @@ class _ActiveTripCard extends StatelessWidget {
   final Trip trip;
   final VoidCallback onTap;
 
-  const _ActiveTripCard({
-    required this.trip,
-    required this.onTap,
-  });
+  const _ActiveTripCard({required this.trip, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final packed = trip.packedCount;
     final totalPack = trip.packingList.length;
-    final packRatio = totalPack > 0 ? (packed / totalPack) : 0.0;
-    final budgetStr = '${trip.currency}${trip.totalSpent.toStringAsFixed(0)} / ${trip.currency}${trip.totalBudget.toStringAsFixed(0)}';
+    final packRatio = totalPack > 0 ? packed / totalPack : 0.0;
+    final budgetStr =
+        '${trip.currency}${trip.totalSpent.toStringAsFixed(0)} / ${trip.currency}${trip.totalBudget.toStringAsFixed(0)}';
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(22),
@@ -218,8 +274,18 @@ class _ActiveTripCard extends StatelessWidget {
                     left: 12,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                      child: const Text('✦ Active Trip', style: TextStyle(color: AppColors.tealDark, fontSize: 10, fontWeight: FontWeight.bold)),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        '✦ Active Trip',
+                        style: TextStyle(
+                          color: AppColors.tealDark,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
                   Positioned(
@@ -228,8 +294,23 @@ class _ActiveTripCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${trip.destination}, ${trip.country}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700, shadows: [Shadow(color: Colors.black87, blurRadius: 5)])),
-                        Text('${trip.startDate} - ${trip.endDate}', style: const TextStyle(color: Colors.white, fontSize: 11, shadows: [Shadow(color: Colors.black87, blurRadius: 5)])),
+                        Text(
+                          '${trip.destination}, ${trip.country}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            shadows: [Shadow(color: Colors.black87, blurRadius: 5)],
+                          ),
+                        ),
+                        Text(
+                          '${trip.startDate} - ${trip.endDate}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            shadows: [Shadow(color: Colors.black87, blurRadius: 5)],
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -242,19 +323,29 @@ class _ActiveTripCard extends StatelessWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: const Color(0xFFF6F8FB), borderRadius: BorderRadius.circular(15)),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF6F8FB),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Wrap(
-                          spacing: 7,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+                        Row(
                           children: [
                             const Icon(Icons.luggage, color: AppColors.teal, size: 16),
                             const SizedBox(width: 7),
-                            const Text('Packing Progress:', style: TextStyle(color: AppColors.muted, fontSize: 11)),
-                            Text('$packed/$totalPack Items (${(packRatio * 100).round()}%)', style: const TextStyle(color: AppColors.tealDark, fontSize: 10, fontWeight: FontWeight.bold)),
+                            const Text(
+                              'Packing Progress:',
+                              style: TextStyle(color: AppColors.muted, fontSize: 11),
+                            ),
+                            Text(
+                              '$packed/$totalPack Items (${(packRatio * 100).round()}%)',
+                              style: const TextStyle(
+                                color: AppColors.tealDark,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 7),
@@ -274,19 +365,46 @@ class _ActiveTripCard extends StatelessWidget {
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Icon(Icons.account_balance_wallet_outlined, color: AppColors.teal, size: 17),
-                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.account_balance_wallet_outlined,
+                        color: AppColors.teal,
+                        size: 17,
+                      ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('BUDGET STATUS', style: TextStyle(color: AppColors.muted, fontSize: 9, fontWeight: FontWeight.bold)),
-                          Text(budgetStr, style: const TextStyle(color: AppColors.navy, fontSize: 11, fontWeight: FontWeight.w800)),
+                          const Text(
+                            'BUDGET STATUS',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            budgetStr,
+                            style: const TextStyle(
+                              color: AppColors.navy,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ],
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                        decoration: BoxDecoration(color: const Color(0xFFF0F4F8), borderRadius: BorderRadius.circular(20)),
-                        child: Text('${trip.savedPlaces.length} Places • ${trip.weatherCondition}', style: const TextStyle(color: AppColors.muted, fontSize: 9, fontWeight: FontWeight.bold)),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0F4F8),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '${trip.savedPlaces.length} Places • ${trip.weatherCondition}',
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -296,12 +414,17 @@ class _ActiveTripCard extends StatelessWidget {
                     child: FilledButton.icon(
                       onPressed: onTap,
                       icon: const Icon(Icons.arrow_forward, size: 16),
-                      label: const Text('Open Trip Hub (Weather, Pack, Budget)', style: TextStyle(fontSize: 11)),
+                      label: const Text(
+                        'Open Trip Hub (Weather, Pack, Budget)',
+                        style: TextStyle(fontSize: 11),
+                      ),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.navy,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
                       ),
                     ),
                   ),

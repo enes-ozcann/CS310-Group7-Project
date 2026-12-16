@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'ab_alara/ab_theme.dart';
 import 'bc_baler/bc_app_shell.dart';
+import 'bc_baler/services/bc_trip_provider.dart';
 import 'eo_enes/providers/eo_explore_provider.dart';
 import 'eo_enes/providers/eo_weather_provider.dart';
 import 'firebase_options.dart';
@@ -20,6 +21,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => ExploreProvider()),
         ChangeNotifierProvider(create: (_) => WeatherProvider()),
+        ChangeNotifierProvider(create: (_) => BcTripProvider()),
       ],
       child: const SmartPackApp(),
     ),
@@ -42,8 +44,8 @@ class SmartPackApp extends StatelessWidget {
       home: authProvider.isLoading
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : authProvider.user == null
-          ? const LoginScreen()
-          : const AppShell(),
+              ? const LoginScreen()
+              : const AppShell(),
     );
   }
 }
