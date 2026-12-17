@@ -33,8 +33,15 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
     super.initState();
     final edit = widget.expenseToEdit;
     _titleController = TextEditingController(text: edit?.title ?? '');
-    _amountController = TextEditingController(text: edit != null ? edit.amount.toStringAsFixed(0) : '');
-    _dateController = TextEditingController(text: edit?.date ?? formatToReadableDate(DateTime.now()));
+    _amountController = TextEditingController(
+      text: edit == null
+          ? ''
+          : (edit.amount == edit.amount.roundToDouble()
+              ? edit.amount.toStringAsFixed(0)
+              : edit.amount.toStringAsFixed(2)),
+    );
+    _dateController =
+        TextEditingController(text: edit?.date ?? formatToReadableDate(DateTime.now()));
     _notesController = TextEditingController(text: edit?.notes ?? '');
     _selectedCategory = edit?.category ?? ExpenseCategory.food;
     _selectedDate = DateTime.now();
@@ -73,13 +80,11 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
   }
 
   void _handleSavePressed() {
-    // 1. Inline Form Validation (Rubric Requirement 6)
     if (_formKey.currentState!.validate()) {
       final title = _titleController.text.trim();
       final amount = double.parse(_amountController.text.trim());
       final isEditing = widget.expenseToEdit != null;
 
-      // 2. Confirmation Dialog (Matches Figma Wireframe #8)
       showDialog(
         context: context,
         builder: (confirmCtx) => AlertDialog(
@@ -102,17 +107,16 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                   amount: amount,
                   category: _selectedCategory,
                   date: _dateController.text.trim(),
-                  notes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
+                  notes: _notesController.text.trim().isNotEmpty
+                      ? _notesController.text.trim()
+                      : null,
+                  createdBy: widget.expenseToEdit?.createdBy,
+                  createdAt: widget.expenseToEdit?.createdAt ?? DateTime.now(),
                 );
 
                 Navigator.of(confirmCtx).pop(); // Close confirm dialog
                 Navigator.of(context).pop();    // Close form dialog
                 widget.onExpenseSaved(savedExpense);
-
-                showCustomSnackBar(
-                  context,
-                  isEditing ? 'Expense updated successfully!' : 'Expense added to trip budget!',
-                );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryTeal,
@@ -147,9 +151,13 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      isEditing ? 'Edit Expense' : 'New Expense',
-                      style: AppTextStyles.heading2,
+                    Expanded(
+                      child: Text(
+                        isEditing ? 'Edit Expense' : 'New Expense',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.heading2,
+                      ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, size: 20, color: AppColors.textMuted),
@@ -157,9 +165,9 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                     ),
                   ],
                 ),
-                Text(
+                const Text(
                   'Record or update an itinerary expense.',
-                  style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+                  style: AppTextStyles.caption,
                 ),
                 const SizedBox(height: 16),
 
@@ -214,14 +222,13 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                     prefixIcon: Icon(Icons.category_outlined, size: 20),
                   ),
                   items: ExpenseCategory.values.map((cat) {
-                    final temp = Expense(id: '', title: '', amount: 0, category: cat, date: '');
                     return DropdownMenuItem(
                       value: cat,
                       child: Row(
                         children: [
-                          Icon(temp.categoryIcon, size: 18, color: temp.categoryColor),
+                          Icon(cat.icon, size: 18, color: cat.color),
                           const SizedBox(width: 8),
-                          Text(temp.categoryName, style: AppTextStyles.body),
+                          Text(cat.label, style: AppTextStyles.body),
                         ],
                       ),
                     );

@@ -23,7 +23,10 @@ class ExpenseCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.cardBorder, width: 1),
+        side: const BorderSide(
+          color: AppColors.cardBorder,
+          width: 1,
+        ),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -37,7 +40,7 @@ class ExpenseCard extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: expense.categoryColor.withValues(alpha: 0.12),
+                  color: expense.categoryColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -55,20 +58,27 @@ class ExpenseCard extends StatelessWidget {
                   children: [
                     Text(
                       expense.title,
-                      style: AppTextStyles.bodyBold.copyWith(fontSize: 14),
+                      style: AppTextStyles.bodyBold,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${expense.categoryName} • ${expense.date}',
-                      style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     if (expense.notes != null && expense.notes!.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
                         expense.notes!,
-                        style: AppTextStyles.caption.copyWith(fontStyle: FontStyle.italic),
+                        style: AppTextStyles.caption.copyWith(
+                          fontStyle: FontStyle.italic,
+                          color: AppColors.muted,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -101,7 +111,7 @@ class ExpenseCard extends StatelessWidget {
                   splashRadius: 18,
                 ),
 
-              // Working Remove Action Button (Rubric Requirement 5)
+              // Working Remove Action Button (Persists to Firestore via BudgetProvider)
               IconButton(
                 icon: const Icon(
                   Icons.delete_outline_rounded,
