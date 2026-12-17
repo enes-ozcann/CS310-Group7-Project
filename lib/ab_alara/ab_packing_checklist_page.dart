@@ -44,7 +44,6 @@ class _PackingChecklistPageState extends State<PackingChecklistPage> {
                 (status == 'Packed' ? item.packed : !item.packed)))
         .toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Packing Checklist')),
       body: SafeArea(
           child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),

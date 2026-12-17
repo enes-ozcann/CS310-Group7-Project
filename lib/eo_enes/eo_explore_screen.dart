@@ -56,7 +56,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final provider = context.watch<ExploreProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Explore Destinations')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

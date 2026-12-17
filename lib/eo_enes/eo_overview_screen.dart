@@ -18,7 +18,6 @@ class OverviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = trip?.title ?? 'Antalya Trip';
     final dates = trip != null
         ? '${trip!.startDate} - ${trip!.endDate}'
         : 'June 12 - June 18';
@@ -30,7 +29,6 @@ class OverviewScreen extends StatelessWidget {
         : '40% Packed';
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
