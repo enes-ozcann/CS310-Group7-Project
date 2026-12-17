@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'services/bc_trip_service.dart';
 
 import '../ab_alara/ab_preview_data.dart';
 import '../ab_alara/ab_theme.dart';
@@ -8,6 +7,7 @@ import '../ss_seyma/ss_trip_model.dart';
 import 'bc_shared_widgets.dart';
 import 'bc_trip_detail_hub_screen.dart';
 import 'services/bc_trip_provider.dart';
+import 'services/bc_trip_service.dart';
 
 class MyTripsPage extends StatefulWidget {
   final VoidCallback onCreateTrip;
@@ -39,6 +39,7 @@ class _MyTripsPageState extends State<MyTripsPage> {
       imageUrl: record.imageUrl,
       totalBudget: record.totalBudget,
       currency: record.currency,
+      // Expense records will be connected with the existing budget data.
       expenses: [],
       packingList: createPackingItems(),
       savedPlaces: previewPlaces,
@@ -57,6 +58,43 @@ class _MyTripsPageState extends State<MyTripsPage> {
         builder: (context) => TripDetailHubScreen(trip: trip),
       ),
     );
+  }
+
+  Future<void> _archiveTrip(String tripId) async {
+    final shouldArchive = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Archive trip?'),
+        content: const Text(
+          'This trip will be moved from My Trips to your Archive.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Archive'),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldArchive != true || !mounted) return;
+
+    try {
+      await context.read<BcTripProvider>().archiveTrip(tripId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Trip moved to Archive.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not archive trip: $error')),
+      );
+    }
   }
 
   @override
@@ -87,6 +125,7 @@ class _MyTripsPageState extends State<MyTripsPage> {
                     _ActiveTripCard(
                       trip: _toSharedTrip(record),
                       onTap: () => _openTripDetail(_toSharedTrip(record)),
+                      onArchive: () => _archiveTrip(record.id),
                     ),
                     const SizedBox(height: 18),
                   ],
@@ -246,8 +285,13 @@ class _MessageState extends StatelessWidget {
 class _ActiveTripCard extends StatelessWidget {
   final Trip trip;
   final VoidCallback onTap;
+  final VoidCallback onArchive;
 
-  const _ActiveTripCard({required this.trip, required this.onTap});
+  const _ActiveTripCard({
+    required this.trip,
+    required this.onTap,
+    required this.onArchive,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -284,6 +328,22 @@ class _ActiveTripCard extends StatelessWidget {
                           color: AppColors.tealDark,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 5,
+                    right: 5,
+                    child: Material(
+                      color: Colors.white,
+                      shape: const CircleBorder(),
+                      child: IconButton(
+                        tooltip: 'Archive trip',
+                        onPressed: onArchive,
+                        icon: const Icon(
+                          Icons.archive_outlined,
+                          color: AppColors.navy,
                         ),
                       ),
                     ),

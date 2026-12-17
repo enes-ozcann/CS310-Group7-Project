@@ -1,45 +1,67 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import 'bc_trip_service.dart';
 
 class BcTripProvider extends ChangeNotifier {
-  BcTripProvider({BcTripService? tripService})
-      : _tripService = tripService ?? BcTripService() {
-    _listenToTrips();
+  BcTripProvider({BcTripService? tripService, FirebaseAuth? auth})
+      : _tripService = tripService ?? BcTripService(),
+        _auth = auth ?? FirebaseAuth.instance {
+    _authSubscription = _auth.authStateChanges().listen(_handleAuthChange);
   }
 
   final BcTripService _tripService;
-  StreamSubscription<List<BalerTripRecord>>? _tripSubscription;
+  final FirebaseAuth _auth;
 
+  StreamSubscription<User?>? _authSubscription;
+  StreamSubscription<List<BalerTripRecord>>? _tripSubscription;
   List<BalerTripRecord> _trips = [];
-  bool _isLoading = true;
+  bool _isLoading = false;
   String? _errorMessage;
+  int _listenerVersion = 0;
 
   List<BalerTripRecord> get trips => List.unmodifiable(_trips);
   List<BalerTripRecord> get activeTrips =>
       _trips.where((trip) => !trip.isArchived).toList();
   List<BalerTripRecord> get archivedTrips =>
       _trips.where((trip) => trip.isArchived).toList();
-
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  // Listen for changes so the trip pages stay in sync.
+  void _handleAuthChange(User? user) {
+    _listenerVersion++;
+    _tripSubscription?.cancel();
+    _tripSubscription = null;
+    _trips = [];
+    _errorMessage = null;
+
+    if (user == null) {
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+    _listenToTrips();
+  }
+
   void _listenToTrips() {
+    final version = ++_listenerVersion;
     _tripSubscription?.cancel();
     _isLoading = true;
     _errorMessage = null;
+    notifyListeners();
 
     _tripSubscription = _tripService.watchTrips().listen(
       (items) {
+        if (version != _listenerVersion) return;
         _trips = items;
         _isLoading = false;
         _errorMessage = null;
         notifyListeners();
       },
       onError: (Object error) {
+        if (version != _listenerVersion) return;
         _isLoading = false;
         _errorMessage = error.toString();
         notifyListeners();
@@ -47,10 +69,15 @@ class BcTripProvider extends ChangeNotifier {
     );
   }
 
-  // Restart the listener if loading the trip list fails.
   void refresh() {
+    if (_auth.currentUser == null) {
+      _trips = [];
+      _isLoading = false;
+      _errorMessage = null;
+      notifyListeners();
+      return;
+    }
     _listenToTrips();
-    notifyListeners();
   }
 
   Future<String> addTrip({
@@ -75,20 +102,17 @@ class BcTripProvider extends ChangeNotifier {
     );
   }
 
-  Future<void> archiveTrip(String tripId) {
-    return _tripService.setArchived(tripId: tripId, archived: true);
-  }
+  Future<void> archiveTrip(String tripId) =>
+      _tripService.setArchived(tripId: tripId, archived: true);
 
-  Future<void> unarchiveTrip(String tripId) {
-    return _tripService.setArchived(tripId: tripId, archived: false);
-  }
+  Future<void> unarchiveTrip(String tripId) =>
+      _tripService.setArchived(tripId: tripId, archived: false);
 
-  Future<void> deleteTrip(String tripId) {
-    return _tripService.deleteTrip(tripId);
-  }
+  Future<void> deleteTrip(String tripId) => _tripService.deleteTrip(tripId);
 
   @override
   void dispose() {
+    _authSubscription?.cancel();
     _tripSubscription?.cancel();
     super.dispose();
   }
