@@ -10,6 +10,7 @@ import 'eo_enes/providers/eo_weather_provider.dart';
 import 'firebase_options.dart';
 import 'ne_nehir/ne_main.dart';
 import 'ne_nehir/providers/ne_auth_providers.dart';
+import 'ss_seyma/providers/ss_budget_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +23,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ExploreProvider()),
         ChangeNotifierProvider(create: (_) => WeatherProvider()),
         ChangeNotifierProvider(create: (_) => BcTripProvider()),
+        ChangeNotifierProvider(create: (_) => BudgetProvider()),
       ],
       child: const SmartPackApp(),
     ),
