@@ -84,30 +84,19 @@ class DestinationCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(place.description),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () {
-                          Navigator.push(context, MaterialPageRoute(
-                            builder: (context) => PlaceDetailsScreen(place: place),
-                          ));
-                        },
-                        child: const Text('View Details'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('')),
-                          );
-                        },
-                        child: const Text('Add to Trip'),
-                      ),
-                    ),
-                  ],
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PlaceDetailsScreen(place: place),
+                        ),
+                      );
+                    },
+                    child: const Text('View Details'),
+                  ),
                 ),
               ],
             ),
