@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'eo_place_model.dart';
+import 'eo_city_photo.dart';
 import '../ab_alara/ab_theme.dart';
 
 class PlaceCard extends StatelessWidget {
@@ -29,13 +30,19 @@ class PlaceCard extends StatelessWidget {
                 height: 140,
                 width: double.infinity,
                 child: place.image.isEmpty
-                    ? Container(
-                        color: AppColors.tealLight,
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.location_city,
-                          size: 48,
-                          color: AppColors.teal,
+                    ? CityPhotoView(
+                        city: place.name,
+                        country: place.country,
+                        latitude: place.latitude,
+                        longitude: place.longitude,
+                        fallback: Container(
+                          color: AppColors.tealLight,
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.location_city,
+                            size: 48,
+                            color: AppColors.teal,
+                          ),
                         ),
                       )
                     : place.isLocal
