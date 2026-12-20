@@ -5,6 +5,7 @@ import '../ab_alara/ab_preview_data.dart';
 import '../ab_alara/ab_theme.dart';
 import '../ss_seyma/ss_trip_model.dart';
 import 'bc_shared_widgets.dart';
+import '../eo_enes/eo_city_photo.dart';
 import 'bc_trip_detail_hub_screen.dart';
 import 'services/bc_trip_provider.dart';
 import 'services/bc_trip_service.dart';
@@ -312,7 +313,15 @@ class _ActiveTripCard extends StatelessWidget {
               onTap: onTap,
               child: Stack(
                 children: [
-                  PlaceholderPhoto(label: trip.title, height: 166),
+                  SizedBox(
+                    height: 166,
+                    width: double.infinity,
+                    child: CityPhotoView(
+                      city: trip.destination,
+                      country: trip.country,
+                      fallback: PlaceholderPhoto(label: trip.title, height: 166),
+                    ),
+                  ),
                   Positioned(
                     top: 12,
                     left: 12,

@@ -4,6 +4,7 @@ import 'services/bc_trip_service.dart';
 
 import '../ab_alara/ab_theme.dart';
 import 'bc_shared_widgets.dart';
+import '../eo_enes/eo_city_photo.dart';
 import 'services/bc_trip_provider.dart';
 
 class ArchivePage extends StatelessWidget {
@@ -221,7 +222,15 @@ class _ArchivedTripCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-                PlaceholderPhoto(label: trip.title, height: 155),
+                SizedBox(
+                    height: 155,
+                    width: double.infinity,
+                    child: CityPhotoView(
+                      city: trip.destination,
+                      country: trip.country,
+                      fallback: PlaceholderPhoto(label: trip.title, height: 155),
+                    ),
+                  ),
                 Positioned(
                   top: 12,
                   right: 12,
