@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../ab_alara/ab_theme.dart';
 import '../ss_seyma/ss_validator_utils.dart';
 import 'ne_widgets.dart';
@@ -82,10 +82,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           if (!mounted) return;
 
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                             SnackBar(
                               content: Text(
-                                'Login failed. Please make sure your email and password are correct, and that your connection is stable.',
-                              ),
+                                '$e'),
                             ),
                           );
                         }
@@ -232,7 +231,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Account creation failed: $e',
+                                '$e',
                               ),
                             ),
                           );
