@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'ne_models.dart';
+import '../eo_enes/eo_city_photo.dart';
 import 'ne_theme.dart';
 
 class AuthHeader extends StatelessWidget {
@@ -31,7 +32,14 @@ class DestinationImage extends StatelessWidget {
     if (place.image.isEmpty) {
       return SizedBox(
         height: height,
-        child: const Center(child: Icon(Icons.location_city, size: 48)),
+        width: double.infinity,
+        child: CityPhotoView(
+          city: place.name,
+          country: place.country,
+          latitude: place.latitude,
+          longitude: place.longitude,
+          fallback: const Center(child: Icon(Icons.location_city, size: 48)),
+        ),
       );
     }
     if (place.isLocal) {
