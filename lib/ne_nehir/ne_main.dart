@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../ab_alara/ab_theme.dart';
 import '../ss_seyma/ss_validator_utils.dart';
 import 'ne_widgets.dart';

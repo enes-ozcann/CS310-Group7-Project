@@ -2,7 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:material_ui/material_ui.dart' as mui;
+import 'package:flutter/material.dart' as mui;
 import 'ab_alara/ab_theme.dart';
 import 'ab_alara/ab_dark_theme.dart';
 import 'ab_alara/ab_planner_extension.dart';
