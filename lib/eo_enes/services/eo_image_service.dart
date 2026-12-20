@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class CityPhoto {
@@ -24,6 +25,7 @@ class CityImageService {
   static final shared = CityImageService();
   final http.Client _client;
   final _cache = <String, Future<CityPhoto?>>{};
+  final _blockedUntil = <String, DateTime>{};
 
   static const _agent =
       'smartPack-CS310/1.0 (https://github.com/enes-ozcann/CS310-Group7-Project)';
@@ -55,6 +57,10 @@ class CityImageService {
     String host,
     Map<String, String> parameters,
   ) async {
+    final blocked = _blockedUntil[host];
+    if (blocked != null && DateTime.now().isBefore(blocked)) {
+      throw StateError('Wikimedia rate limit cooldown for $host');
+    }
     final uri = Uri.https(host, '/w/api.php', {
       'action': 'query',
       'format': 'json',
@@ -64,11 +70,23 @@ class CityImageService {
     });
     final response = await _client.get(uri, headers: {
       'Api-User-Agent': _agent,
-    }).timeout(const Duration(seconds: 6));
-    if (response.statusCode != 200) {
-      throw StateError('Photo request failed');
+      if (!kIsWeb) 'User-Agent': _agent,
+    }).timeout(const Duration(seconds: 10));
+    if (response.statusCode == 429) {
+      final retryAfter = int.tryParse(response.headers['retry-after'] ?? '');
+      final waitSeconds = retryAfter != null && retryAfter > 60
+          ? retryAfter
+          : 60;
+      _blockedUntil[host] = DateTime.now().add(Duration(seconds: waitSeconds));
     }
-    return jsonDecode(response.body) as Map<String, dynamic>;
+    if (response.statusCode != 200) {
+      throw StateError('$host returned HTTP ${response.statusCode}');
+    }
+    final result = jsonDecode(response.body) as Map<String, dynamic>;
+    if (result.containsKey('error')) {
+      throw StateError('$host returned API error: ${result['error']}');
+    }
+    return result;
   }
 
   List<Map<String, dynamic>> _pages(Map<String, dynamic> response) {
@@ -167,7 +185,13 @@ class CityImageService {
         final file = page['pageimage'] as String?;
         final thumbnail = page['thumbnail'] as Map<String, dynamic>?;
         final url = thumbnail?['source'] as String?;
-        if (file == null || url == null || !url.startsWith('https://upload.wikimedia.org/')) {
+        // Wikimedia currently serves thumbnails from both hosts.
+        final photoUri = url == null ? null : Uri.tryParse(url);
+        final allowedHost = photoUri != null &&
+            photoUri.scheme == 'https' &&
+            (photoUri.host == 'upload.wikimedia.org' ||
+                photoUri.host == 'thumb.wikimedia.org');
+        if (file == null || url == null || !allowedHost) {
           continue;
         }
 
@@ -209,8 +233,10 @@ class CityImageService {
           sourceUrl: sourceUrl,
         );
       }
-    } catch (_) {
+      debugPrint('No suitable licensed city photo found for $city, $country.');
+    } catch (error) {
       // Photo errors must never prevent destination search or trip access.
+      debugPrint('City photo request failed for $city, $country: $error');
     }
     return null;
   }
