@@ -22,7 +22,9 @@ class PackingItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 0,
-      color: item.packed ? const Color(0xFFF1F8F5) : Colors.white,
+      color: Theme.of(context).brightness == Brightness.dark
+          ? (item.packed ? const Color(0xFF183B36) : Theme.of(context).colorScheme.surface)
+          : (item.packed ? const Color(0xFFF1F8F5) : Colors.white),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
           padding: const EdgeInsets.all(10),

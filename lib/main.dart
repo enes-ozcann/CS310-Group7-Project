@@ -1,50 +1,76 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:material_ui/material_ui.dart' as mui;
+import 'ab_alara/ab_theme.dart';
+import 'ab_alara/ab_dark_theme.dart';
+import 'ab_alara/ab_planner_extension.dart';
+import 'ab_alara/step3/ab_theme_provider.dart';
+import 'bc_baler/bc_app_shell.dart';
+import 'bc_baler/services/bc_trip_provider.dart';
+import 'eo_enes/providers/eo_explore_provider.dart';
+import 'eo_enes/providers/eo_weather_provider.dart';
+import 'firebase_options.dart';
+import 'ne_nehir/ne_main.dart';
+import 'ne_nehir/providers/ne_auth_providers.dart';
+import 'ss_seyma/providers/ss_budget_provider.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'smartPack Demo',
-      theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Home Page'),
-    );
+  // Alara: load the app's device-local theme preference.
+  SharedPreferences? preferences;
+  try {
+    preferences = await SharedPreferences.getInstance();
+  } catch (_) {
+    // The app still works if local preferences are unavailable.
   }
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => AbThemeProvider(preferences)),
+        ChangeNotifierProvider(create: (_) => ExploreProvider()),
+        ChangeNotifierProvider(create: (_) => WeatherProvider()),
+        ChangeNotifierProvider(create: (_) => BcTripProvider()),
+        ChangeNotifierProvider(create: (_) => BudgetProvider()),
+      ],
+      child: const SmartPackApp(),
+    ),
+  );
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+//***************************************************************/
 
-  final String title;
+class SmartPackApp extends StatelessWidget {
+  const SmartPackApp({super.key});
 
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
-   
-    return Scaffold(
-      appBar: AppBar(
-        
-        title: Text(widget.title),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: .center,
-          children: [
-            const Text('Under construction'),
-          ],
-        ),
-      ),
+    final authProvider = context.watch<AuthProvider>();
+
+    return MaterialApp(
+      localizationsDelegates: [
+        mui.DefaultMaterialLocalizations.delegate,
+      ],
+      builder: (context, child) {
+        return mui.ScaffoldMessenger(child: child!);
+      },
+      debugShowCheckedModeBanner: false,
+      title: 'smartPack',
+      theme: appTheme,
+      darkTheme: appDarkTheme,
+      themeMode: context.watch<AbThemeProvider>().mode,
+      themeAnimationDuration: Duration.zero,
+      home: authProvider.isLoading
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : authProvider.user == null
+              ? const LoginScreen()
+              : const AbPlannerExtension(child: AppShell()),
     );
   }
 }

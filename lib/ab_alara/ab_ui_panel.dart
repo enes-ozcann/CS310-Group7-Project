@@ -8,7 +8,8 @@ class UiPanel extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-            color: Colors.white, borderRadius: BorderRadius.circular(20)),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Theme.of(context).colorScheme.surface : Colors.white, borderRadius: BorderRadius.circular(20)),
         child: child,
       );
 }

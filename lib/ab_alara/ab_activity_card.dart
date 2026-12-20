@@ -12,7 +12,8 @@ class ActivityPreviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
         elevation: 0,
-        color: const Color(0xFFF7FAF9),
+        color: Theme.of(context).brightness == Brightness.dark
+            ? Theme.of(context).colorScheme.surface : const Color(0xFFF7FAF9),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child:

@@ -14,10 +14,11 @@ class SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 21,
                 fontWeight: FontWeight.bold,
-                color: AppColors.navy)),
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Theme.of(context).colorScheme.onSurface : AppColors.navy)),
         const SizedBox(height: 10),
         ElevatedButton.icon(
             onPressed: onPressed,
