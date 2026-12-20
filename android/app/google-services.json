@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "612467101302",
+    "project_id": "smartpack310",
+    "storage_bucket": "smartpack310.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:612467101302:android:702e899ad6018907989957",
+        "android_client_info": {
+          "package_name": "com.example.smartpackapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyC1Nf7OftYBkJfCymIpVlPao-oGMIMFQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
