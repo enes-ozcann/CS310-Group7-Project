@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../ab_alara/step3/ab_trip_content.dart';
 
 /// Handles saving and loading trips for the signed-in user.
 class BcTripService {
@@ -149,6 +150,7 @@ class BalerTripRecord {
     required this.isArchived,
     this.createdAt,
     this.updatedAt,
+    this.content,
   });
 
   final String id;
@@ -163,6 +165,7 @@ class BalerTripRecord {
   final bool isArchived;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final AbTripContent? content;
 
   int get daysToGo {
     final now = DateTime.now();
@@ -185,6 +188,7 @@ class BalerTripRecord {
       isArchived: map['isArchived'] as bool? ?? false,
       createdAt: _date(map['createdAt']),
       updatedAt: _date(map['updatedAt']),
+      content: AbTripContent.fromMap(map),
     );
   }
 

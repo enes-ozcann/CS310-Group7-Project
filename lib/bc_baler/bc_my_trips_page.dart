@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../ab_alara/ab_preview_data.dart';
 import '../ab_alara/ab_theme.dart';
 import '../ss_seyma/ss_trip_model.dart';
 import 'bc_shared_widgets.dart';
 import '../eo_enes/eo_city_photo.dart';
-import 'bc_trip_detail_hub_screen.dart';
+import '../ab_alara/step3/ab_planner_hub.dart';
+import '../ab_alara/step3/ab_trip_adapter.dart';
 import 'services/bc_trip_provider.dart';
 import 'services/bc_trip_service.dart';
 
@@ -42,9 +42,9 @@ class _MyTripsPageState extends State<MyTripsPage> {
       currency: record.currency,
       // Expense records will be connected with the existing budget data.
       expenses: [],
-      packingList: createPackingItems(),
-      savedPlaces: previewPlaces,
-      itinerary: const [],
+      packingList: record.content?.packing.toList() ?? [],
+      savedPlaces: record.content?.places.toList() ?? [],
+      itinerary: [],
       currentTemp: 0,
       weatherCondition: 'Weather unavailable',
       weatherTips: const [],
@@ -52,11 +52,17 @@ class _MyTripsPageState extends State<MyTripsPage> {
     );
   }
 
-  void _openTripDetail(Trip trip) {
+  void _openTripDetail(BalerTripRecord record) {
+    Trip trip = AbTripAdapter.toTrip(record);
+    int days = AbTripAdapter.days(record);
+
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => TripDetailHubScreen(trip: trip),
+        builder: (context) => AbPlannerHub(
+          trip: trip,
+          durationDays: days,
+        ),
       ),
     );
   }
@@ -125,7 +131,7 @@ class _MyTripsPageState extends State<MyTripsPage> {
                   for (final record in trips) ...[
                     _ActiveTripCard(
                       trip: _toSharedTrip(record),
-                      onTap: () => _openTripDetail(_toSharedTrip(record)),
+                      onTap: () => _openTripDetail(record),
                       onArchive: () => _archiveTrip(record.id),
                     ),
                     const SizedBox(height: 18),
