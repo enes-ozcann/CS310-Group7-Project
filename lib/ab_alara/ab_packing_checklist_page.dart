@@ -10,7 +10,6 @@ import 'ab_theme.dart';
 import 'ab_general_style.dart';
 import 'ab_ui_components.dart';
 import 'ab_packing_item_model.dart';
-import 'ab_preview_data.dart';
 import 'ab_add_item_page.dart';
 import 'ab_packing_item_card.dart';
 
@@ -34,7 +33,11 @@ class _PackingChecklistPageState extends State<PackingChecklistPage> {
   @override
   void initState() {
     super.initState();
-    items = widget.initialItems ?? (widget.savedTrip ? [] : createPackingItems());
+    if (widget.initialItems != null) {
+      items = widget.initialItems!;
+    } else {
+      items = [];
+    }
   }
 
   Future<void> addItem() async {
