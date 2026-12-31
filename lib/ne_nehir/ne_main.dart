@@ -79,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             passwordController.text,
                           );
                         } catch (e) {
-                          if (!mounted) return;
+                          if (!context.mounted) return;
 
                           ScaffoldMessenger.of(context).showSnackBar(
                              SnackBar(
@@ -221,12 +221,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             passwordController.text,
                           );
 
-                          if (!mounted) return;
+                          if (!context.mounted) return;
 
                           Navigator.pop(context);
                         } catch (e) {
                           
-                          if (!mounted) return;
+                          if (!context.mounted) return;
 
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
