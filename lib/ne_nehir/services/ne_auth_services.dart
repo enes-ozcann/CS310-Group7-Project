@@ -8,6 +8,9 @@ class AuthService {
         password: password,
       );
     } on FirebaseAuthException catch (e) {
+      if (e.code == 'network-request-failed') {
+        throw Exception('Please check your internet connection.');
+      }
       if (e.code == 'wrong-password' ||
           e.code == 'user-not-found' ||
           e.code == 'invalid-credential') {
@@ -25,7 +28,13 @@ class AuthService {
         password: password,
       );
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'email-already-in-use') {
+      if (e.code == 'network-request-failed') {
+        throw Exception('Please check your internet connection.');
+      } 
+      else if (e.code == 'invalid-email') {
+        throw Exception('Please enter a valid email address.');
+      }
+      else if (e.code == 'email-already-in-use') {
         throw Exception('This email is already in use.');
       } else if (e.code == 'weak-password') {
         throw Exception('Your password is too weak.');
