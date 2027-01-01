@@ -20,6 +20,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final formKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+  bool submitting = false;
 
   @override
   void initState() {
@@ -92,9 +93,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () async {
+                  child:ElevatedButton(
+                    onPressed: submitting ? null : () async {
+                      if (submitting) return;
                       if (formKey.currentState!.validate()) {
+                        setState(() {
+                          submitting = true;
+                        });
                         try {
                           await context.read<AuthProvider>().signIn(
                             emailController.text.trim(),
@@ -102,16 +107,19 @@ class _LoginScreenState extends State<LoginScreen> {
                           );
                         } catch (e) {
                           if (!context.mounted) return;
-
                           ScaffoldMessenger.of(context).showSnackBar(
-                             SnackBar(
-                              content: Text(
-                                '$e'),
+                            SnackBar(
+                              content: Text('$e'),
                             ),
                           );
                         }
-                      }
-                    },
+                        if (mounted) {
+                          setState(() {
+                             submitting = false;
+                           });
+                         }
+                       }
+                     },
                     child: const Text('Log In'),
                   ),
                 ),
@@ -150,6 +158,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final nameController = TextEditingController();
   final passwordController = TextEditingController();
   final emailController = TextEditingController();
+  bool submitting = false;
 
   @override
   void dispose() {
@@ -235,31 +244,34 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () async {
-                      if (formKey.currentState!.validate()) {
+                    onPressed: submitting ? null : () async {
+                     if (submitting) return;
+                     if (formKey.currentState!.validate()) {
+                        setState(() {
+                          submitting = true;
+                        });
                         try {
                           await context.read<AuthProvider>().signUp(
                             emailController.text.trim(),
                             passwordController.text,
                           );
-
                           if (!context.mounted) return;
-
                           Navigator.pop(context);
                         } catch (e) {
-                          
                           if (!context.mounted) return;
-
-                          ScaffoldMessenger.of(context).showSnackBar(
+                         ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(
-                                '$e',
-                              ),
+                              content: Text('$e'),
                             ),
                           );
-                        }
-                      }
-                    },
+                        } 
+                          if (mounted) {
+                            setState(() {
+                              submitting = false;
+                            });
+                          }
+                       }
+                      },
                     child: const Text('Create Account'),
                   ),
                 ),
