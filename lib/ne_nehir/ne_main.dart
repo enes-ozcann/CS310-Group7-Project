@@ -4,6 +4,8 @@ import '../ss_seyma/ss_validator_utils.dart';
 import 'ne_widgets.dart';
 import 'package:provider/provider.dart';
 import 'providers/ne_auth_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 //***************************************************************/
 
@@ -18,6 +20,26 @@ class _LoginScreenState extends State<LoginScreen> {
   final formKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    loadEmail();
+  }  
+
+  Future<void> loadEmail() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      if (!mounted) return;
+
+      if (emailController.text.isEmpty) {
+        emailController.text = prefs.getString('lastEmail') ?? '';
+      }
+    } catch (e) {
+      debugPrint('Could not load email: $e');
+    }
+  }
 
   @override
   void dispose() {
