@@ -89,7 +89,7 @@ class ArchivePage extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (tripProvider.errorMessage != null) {
+        if (tripProvider.errorMessage != null && !tripProvider.isOffline) {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -121,6 +121,10 @@ class ArchivePage extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
           children: [
+            if (tripProvider.isOffline) ...[
+              const _OfflineModeBanner(),
+              const SizedBox(height: 12),
+            ],
             PageCard(
               padding: const EdgeInsets.all(17),
               child: Column(
@@ -384,6 +388,41 @@ class _ArchivedTripCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+class _OfflineModeBanner extends StatelessWidget {
+  const _OfflineModeBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF4DF),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: const Color(0xFFFFDCA3)),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.cloud_off_outlined, color: Color(0xFF9A6500), size: 18),
+          SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              'Offline mode: showing previously loaded trips. Changes may not sync until you reconnect.',
+              style: TextStyle(
+                color: Color(0xFF805400),
+                fontSize: 11,
+                height: 1.3,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -19,6 +19,7 @@ class BcTripProvider extends ChangeNotifier {
   StreamSubscription<List<BalerTripRecord>>? _tripSubscription;
   List<BalerTripRecord> _trips = [];
   bool _isLoading = false;
+  bool _isOffline = false;
   String? _errorMessage;
   int _listenerVersion = 0;
 
@@ -28,6 +29,7 @@ class BcTripProvider extends ChangeNotifier {
   List<BalerTripRecord> get archivedTrips =>
       _trips.where((trip) => trip.isArchived).toList();
   bool get isLoading => _isLoading;
+  bool get isOffline => _isOffline;
   String? get errorMessage => _errorMessage;
 
   void _handleAuthChange(User? user) {
@@ -36,6 +38,7 @@ class BcTripProvider extends ChangeNotifier {
     _tripSubscription = null;
     _trips = [];
     _errorMessage = null;
+    _isOffline = false;
 
     if (user == null) {
       _isLoading = false;
@@ -48,8 +51,9 @@ class BcTripProvider extends ChangeNotifier {
   void _listenToTrips() {
     final version = ++_listenerVersion;
     _tripSubscription?.cancel();
-    _isLoading = true;
+    _isLoading = _trips.isEmpty;
     _errorMessage = null;
+    _isOffline = false;
     notifyListeners();
 
     _tripSubscription = _tripService.watchTrips().listen(
@@ -57,12 +61,14 @@ class BcTripProvider extends ChangeNotifier {
         if (version != _listenerVersion) return;
         _trips = items;
         _isLoading = false;
+        _isOffline = false;
         _errorMessage = null;
         notifyListeners();
       },
       onError: (Object error) {
         if (version != _listenerVersion) return;
         _isLoading = false;
+        _isOffline = true;
         _errorMessage = error.toString();
         notifyListeners();
       },
@@ -73,6 +79,7 @@ class BcTripProvider extends ChangeNotifier {
     if (_auth.currentUser == null) {
       _trips = [];
       _isLoading = false;
+      _isOffline = false;
       _errorMessage = null;
       notifyListeners();
       return;

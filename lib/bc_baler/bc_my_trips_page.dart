@@ -112,25 +112,35 @@ class _MyTripsPageState extends State<MyTripsPage> {
 
         return Stack(
           children: [
-            if (tripProvider.isLoading)
+            if (tripProvider.isLoading && trips.isEmpty)
               const Center(child: CircularProgressIndicator())
-            else if (tripProvider.errorMessage != null)
+            else if (tripProvider.errorMessage != null && !tripProvider.isOffline)
               _MessageState(
                 message: 'Could not load your trips.',
                 detail: tripProvider.errorMessage!,
                 onRetry: () => context.read<BcTripProvider>().refresh(),
               )
             else if (trips.isEmpty)
-              _EmptyTripsState(onCreateTrip: widget.onCreateTrip)
+              Column(
+                children: [
+                  if (tripProvider.isOffline) const _OfflineModeBanner(),
+                  Expanded(child: _EmptyTripsState(onCreateTrip: widget.onCreateTrip)),
+                ],
+              )
             else
               ListView(
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 95),
                 children: [
+                  if (tripProvider.isOffline) ...[
+                    const _OfflineModeBanner(),
+                    const SizedBox(height: 12),
+                  ],
                   _HeaderCard(onCreateTrip: widget.onCreateTrip),
                   const SizedBox(height: 18),
                   for (final record in trips) ...[
                     _ActiveTripCard(
                       trip: _toSharedTrip(record),
+                      totalSpent: record.totalSpent,
                       onTap: () => _openTripDetail(record),
                       onArchive: () => _archiveTrip(record.id),
                     ),
@@ -151,6 +161,40 @@ class _MyTripsPageState extends State<MyTripsPage> {
           ],
         );
       },
+    );
+  }
+}
+
+
+class _OfflineModeBanner extends StatelessWidget {
+  const _OfflineModeBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF4D6),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: const Color(0xFFFFD98A)),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.cloud_off_outlined, color: Color(0xFF946200), size: 19),
+          SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              'Offline mode — showing previously loaded trips.',
+              style: TextStyle(
+                color: Color(0xFF765000),
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -291,11 +335,13 @@ class _MessageState extends StatelessWidget {
 
 class _ActiveTripCard extends StatelessWidget {
   final Trip trip;
+  final double totalSpent;
   final VoidCallback onTap;
   final VoidCallback onArchive;
 
   const _ActiveTripCard({
     required this.trip,
+    required this.totalSpent,
     required this.onTap,
     required this.onArchive,
   });
@@ -306,7 +352,7 @@ class _ActiveTripCard extends StatelessWidget {
     final totalPack = trip.packingList.length;
     final packRatio = totalPack > 0 ? packed / totalPack : 0.0;
     final budgetStr =
-        '${trip.currency}${trip.totalSpent.toStringAsFixed(0)} / ${trip.currency}${trip.totalBudget.toStringAsFixed(0)}';
+        '${trip.currency}${totalSpent.toStringAsFixed(0)} / ${trip.currency}${trip.totalBudget.toStringAsFixed(0)}';
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(22),

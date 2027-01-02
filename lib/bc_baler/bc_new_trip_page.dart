@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -64,6 +66,8 @@ class _NewTripPageState extends State<NewTripPage> {
   }
 
   Future<void> createTrip() async {
+    if (_isSaving) return;
+
     final title = nameController.text.trim();
     final city = cityController.text.trim();
     final country = countryController.text.trim();
@@ -105,7 +109,7 @@ class _NewTripPageState extends State<NewTripPage> {
             endDate: endDate!,
             totalBudget: budget,
             currency: currency,
-          );
+          ).timeout(const Duration(seconds: 20));
 
       if (!mounted) return;
 
@@ -113,6 +117,15 @@ class _NewTripPageState extends State<NewTripPage> {
         const SnackBar(content: Text('Trip created successfully!')),
       );
       widget.onBack();
+    } on TimeoutException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Saving is taking too long. Check your connection and try again.',
+          ),
+        ),
+      );
     } catch (error) {
       if (!mounted) return;
 
@@ -279,8 +292,9 @@ class _NewTripPageState extends State<NewTripPage> {
                           child: Padding(
                             padding: const EdgeInsets.only(right: 5),
                             child: OutlinedButton(
-                              onPressed: () =>
-                                  setState(() => currency = symbol),
+                              onPressed: _isSaving
+                                  ? null
+                                  : () => setState(() => currency = symbol),
                               style: OutlinedButton.styleFrom(
                                 backgroundColor:
                                     active ? AppColors.teal : Colors.white,
@@ -313,6 +327,7 @@ class _NewTripPageState extends State<NewTripPage> {
                     const SizedBox(height: 6),
                     TextField(
                       controller: budgetController,
+                      enabled: !_isSaving,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
@@ -433,6 +448,7 @@ class _TextInput extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
+      enabled: true,
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(color: Colors.blueGrey, fontSize: 12),

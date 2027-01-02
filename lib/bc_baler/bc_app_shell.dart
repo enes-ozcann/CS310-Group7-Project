@@ -1,9 +1,14 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
 import '../eo_enes/eo_explore_screen.dart';
 import 'bc_my_trips_page.dart';
 import 'bc_archive_page.dart';
 import 'bc_new_trip_page.dart';
 import 'bc_shared_widgets.dart';
+import 'services/bc_tab_preference_service.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -14,9 +19,59 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int selectedIndex = 1;
+  String? _currentUserId;
+  StreamSubscription<User?>? _authSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentUserId = FirebaseAuth.instance.currentUser?.uid;
+    _restoreSelectedTab();
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen(
+      (user) async {
+        if (user == null) {
+          final previousUserId = _currentUserId;
+          _currentUserId = null;
+          if (previousUserId != null) {
+            await BcTabPreferenceService.resetSelectedTab(previousUserId);
+          }
+          if (mounted) setState(() => selectedIndex = 1);
+          return;
+        }
+
+        if (_currentUserId != user.uid) {
+          _currentUserId = user.uid;
+          await _restoreSelectedTab();
+        }
+      },
+    );
+  }
+
+  Future<void> _restoreSelectedTab() async {
+    final userId = FirebaseAuth.instance.currentUser?.uid;
+    if (userId == null) return;
+
+    final savedIndex =
+        await BcTabPreferenceService.getSelectedTab(userId);
+
+    if (!mounted || FirebaseAuth.instance.currentUser?.uid != userId) {
+      return;
+    }
+
+    if (savedIndex != null && savedIndex >= 0 && savedIndex <= 2) {
+      setState(() => selectedIndex = savedIndex);
+    }
+  }
 
   void openTab(int index) {
+    if (index < 0 || index > 2) return;
+
     setState(() => selectedIndex = index);
+
+    final userId = FirebaseAuth.instance.currentUser?.uid;
+    if (userId != null) {
+      BcTabPreferenceService.saveSelectedTab(userId, index);
+    }
   }
 
   void _openNewTrip() {
@@ -29,6 +84,12 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   @override

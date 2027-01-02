@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import '../ab_alara/ab_theme.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:provider/provider.dart';
+
+import '../ab_alara/ab_theme.dart';
 import '../ne_nehir/providers/ne_auth_providers.dart';
+import 'services/bc_tab_preference_service.dart';
 
 class SmartPackAppBar extends StatelessWidget implements PreferredSizeWidget {
   const SmartPackAppBar({super.key});
@@ -38,19 +41,32 @@ class SmartPackAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-
-      //changed this part for functional signout/logout -NE
       actions: [
         IconButton(
           tooltip: 'Log Out',
           onPressed: () async {
-            await context.read<AuthProvider>().signOut(); },
-            icon: const Icon(Icons.logout_rounded,
-              color: AppColors.muted,
-              ),
-            ),
-          ]); 
-              
+            final authProvider = context.read<AuthProvider>();
+            final userId = FirebaseAuth.instance.currentUser?.uid;
+
+            // Clear only this user's saved bottom-navigation tab.
+            // If preference cleanup fails, still allow logout to proceed.
+            if (userId != null) {
+              try {
+                await BcTabPreferenceService.resetSelectedTab(userId);
+              } catch (error) {
+                debugPrint('Could not reset saved tab preference: $error');
+              }
+            }
+
+            await authProvider.signOut();
+          },
+          icon: const Icon(
+            Icons.logout_rounded,
+            color: AppColors.muted,
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -144,7 +160,11 @@ class PlaceholderPhoto extends StatelessWidget {
   final String label;
   final double height;
 
-  const PlaceholderPhoto({super.key, required this.label, required this.height});
+  const PlaceholderPhoto({
+    super.key,
+    required this.label,
+    required this.height,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +189,11 @@ class PlaceholderPhoto extends StatelessWidget {
               ),
               child: Text(
                 label,
-                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),

@@ -57,6 +57,7 @@ class BcTripService {
       'startDate': Timestamp.fromDate(startDate),
       'endDate': Timestamp.fromDate(endDate),
       'totalBudget': totalBudget,
+      'totalSpent': 0.0,
       'currency': currency,
       'imageUrl': imageUrl,
       'isArchived': false,
@@ -148,6 +149,7 @@ class BalerTripRecord {
     required this.currency,
     required this.imageUrl,
     required this.isArchived,
+    this.totalSpent = 0.0,
     this.createdAt,
     this.updatedAt,
     this.content,
@@ -160,6 +162,7 @@ class BalerTripRecord {
   final DateTime startDate;
   final DateTime endDate;
   final double totalBudget;
+  final double totalSpent;
   final String currency;
   final String imageUrl;
   final bool isArchived;
@@ -182,7 +185,8 @@ class BalerTripRecord {
       country: map['country'] as String? ?? '',
       startDate: _date(map['startDate']) ?? DateTime.now(),
       endDate: _date(map['endDate']) ?? DateTime.now(),
-      totalBudget: (map['totalBudget'] as num?)?.toDouble() ?? 0,
+      totalBudget: (map['totalBudget'] as num?)?.toDouble() ?? 0.0,
+      totalSpent: (map['totalSpent'] as num?)?.toDouble() ?? 0.0,
       currency: map['currency'] as String? ?? '€',
       imageUrl: map['imageUrl'] as String? ?? '',
       isArchived: map['isArchived'] as bool? ?? false,
